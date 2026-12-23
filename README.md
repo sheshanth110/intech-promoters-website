@@ -79,11 +79,11 @@ Create a database and restricted database user, obtain the application connectio
 
 ### Render API
 
-Create a Render Blueprint from the repository root using the included `render.yaml`. Alternatively, Create a Node web service with the root directory set to `backend`, build command `npm install --omit=dev`, start command `npm start`, and health check `/health`. Set `MONGODB_URI` and the exact deployed Vercel origin when prompted. Render generates `JWT_SECRET` and `SETUP_KEY`; save the bootstrap key privately before opening `/setup`. Configure Cloudinary and SMTP secrets to enable their integrations.
+Create a Render Blueprint from the repository root using the included `render.yaml`; it configures a Node web service rooted at `backend`. If creating the service manually, choose the **Node** runtime, set the root directory to `backend`, build command to `npm install --omit=dev`, start command to `npm start`, and health check to `/health`. A Python build command such as `pip install -r requirements.txt` is incorrect for this project. Set `MONGODB_URI` and the exact deployed Vercel origin when prompted. Render generates `JWT_SECRET` and `SETUP_KEY`; save the bootstrap key privately before opening `/setup`. Configure Cloudinary and SMTP secrets to enable their integrations.
 
 ### Vercel frontend
 
-Create a Vercel project with the **Root Directory** set to `frontend`. The included `frontend/vercel.json` builds the Vite app and rewrites client-side routes. Add:
+Create a Vercel project with the **Root Directory** set to `frontend`. The included `frontend/vercel.json` builds the Vite app and rewrites client-side routes. The frontend defaults to the Render service named `intech-promoters-api`; if your Render service has a different hostname, add this Vercel environment variable with its actual API URL:
 
 ```text
 VITE_API_URL=https://<your-render-service>.onrender.com/api

@@ -88,7 +88,10 @@ function Home() {
   const [projects, setProjects] = useState([]);
   const [projectError, setProjectError] = useState("");
   useEffect(() => {
-    api.get("/projects/public").then(({ data }) => setProjects(data)).catch((error) => setProjectError(getErrorMessage(error)));
+    api.get("/projects/public").then(({ data }) => {
+      if (!Array.isArray(data)) throw new Error("The project API returned an unexpected response.");
+      setProjects(data);
+    }).catch((error) => setProjectError(getErrorMessage(error)));
   }, []);
   return <PublicLayout>
     <main>
@@ -149,7 +152,10 @@ function CompanyFacts() {
   const [stats, setStats] = useState([]);
   const [factsError, setFactsError] = useState("");
   useEffect(() => {
-    api.get("/company").then(({ data }) => setStats(data.stats)).catch((error) => setFactsError(getErrorMessage(error)));
+    api.get("/company").then(({ data }) => {
+      if (!Array.isArray(data?.stats)) throw new Error("The company API returned an unexpected response.");
+      setStats(data.stats);
+    }).catch((error) => setFactsError(getErrorMessage(error)));
   }, []);
   return <section className="company-facts"><div className="wrap"><div className="facts-heading"><span className="eyebrow">COMPANY FACTS</span><p>Figures are published by the company only after verification.</p></div><div className="facts-grid">{(stats.length ? stats : [
     { label: "Years in business", value: "" },
@@ -192,7 +198,10 @@ function Projects() {
   const [projects, setProjects] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    api.get("/projects/public").then(({ data }) => setProjects(data)).catch((e) => setError(getErrorMessage(e)));
+    api.get("/projects/public").then(({ data }) => {
+      if (!Array.isArray(data)) throw new Error("The project API returned an unexpected response.");
+      setProjects(data);
+    }).catch((requestError) => setError(getErrorMessage(requestError)));
   }, []);
   return <PublicLayout><main><PageIntro label="PROJECTS" title={<>Work worth<br/><em>standing behind.</em></>} summary="A selection of completed projects the company has approved for public sharing." /><section className="portfolio-section section-space"><div className="wrap"><div className="portfolio-disclaimer"><ShieldCheck size={18} /><p>We publish only verified project details with company approval. No sample or illustrative projects are represented as completed work.</p></div>{error ? <p className="inline-error">{error}</p> : projects === null ? <p className="loading-copy">Loading published projects…</p> : projects.length ? <div className="project-grid project-grid-large">{projects.map((project) => <article className="project-card" key={project._id}><ProjectImage project={project} /><span className="project-meta">{project.type} <i /> {project.location}</span><h3>{project.name}</h3><p>{project.description}</p></article>)}</div> : <div className="portfolio-empty portfolio-empty-large"><span className="empty-blueprint"><Building2 size={27} strokeWidth={1.3} /></span><div><span className="eyebrow">PUBLIC PORTFOLIO</span><h3>No projects published yet</h3><p>Verified project profiles will appear here when the company approves them for public sharing.</p></div><Link className="text-link" to="/contact">Ask us about a project <ArrowRight size={15} /></Link></div>}</div></section><CtaBand /></main></PublicLayout>;
 }
