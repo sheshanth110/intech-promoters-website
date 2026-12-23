@@ -54,6 +54,7 @@ export function createApp() {
   app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: "draft-8", legacyHeaders: false }));
   app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-8", legacyHeaders: false }));
   app.use("/api/auth/setup", rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: "draft-8", legacyHeaders: false }));
+  app.get("/", (_req, res) => res.json({ service: "INTECH PROMOTERS API", health: "/health" }));
   app.get("/health", getHealth);
   app.use("/api/auth", authRoutes);
   app.use("/api/projects", projectRoutes);

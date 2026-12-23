@@ -7,7 +7,8 @@ let server;
 let origin;
 
 before(async () => {
-  process.env.FRONTEND_ORIGIN = "http://localhost:5173";
+  process.env.NODE_ENV = "development";
+  process.env.FRONTEND_ORIGIN = "http://localhost:5173,https://frontend.vercel.app";
   server = createApp().listen(0, "127.0.0.1");
   await once(server, "listening");
   origin = `http://127.0.0.1:${server.address().port}`;
@@ -18,6 +19,10 @@ after(async () => {
 });
 
 test("health endpoint reports the active API and database state", async () => {
+  const rootResponse = await fetch(origin);
+  assert.equal(rootResponse.status, 200);
+  assert.deepEqual(await rootResponse.json(), { service: "INTECH PROMOTERS API", health: "/health" });
+
   const response = await fetch(`${origin}/health`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: "ok", database: "disconnected" });
@@ -42,6 +47,8 @@ test("login validates input before accessing the database", async () => {
 test("CORS permits configured and local development frontends only", async () => {
   const allowed = await fetch(`${origin}/api/auth/me`, { headers: { Origin: "http://localhost:5173" } });
   assert.equal(allowed.headers.get("access-control-allow-origin"), "http://localhost:5173");
+  const vercel = await fetch(`${origin}/api/auth/me`, { headers: { Origin: "https://frontend.vercel.app" } });
+  assert.equal(vercel.headers.get("access-control-allow-origin"), "https://frontend.vercel.app");
   const lan = await fetch(`${origin}/api/auth/me`, { headers: { Origin: "http://192.168.1.110:5173" } });
   assert.equal(lan.headers.get("access-control-allow-origin"), "http://192.168.1.110:5173");
   const denied = await fetch(`${origin}/api/auth/me`, { headers: { Origin: "https://untrusted.example" } });
